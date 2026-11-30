@@ -1,11 +1,12 @@
 package comasky.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.arc.Arc;
 import jakarta.websocket.EncodeException;
 import jakarta.websocket.Encoder;
 import jakarta.websocket.EndpointConfig;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A generic WebSocket encoder that serializes any Java object into a JSON string.
@@ -28,7 +29,7 @@ public class JsonEncoder implements Encoder.Text<Object> {
     public String encode(Object object) throws EncodeException {
         try {
             return objectMapper.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new EncodeException(object, "Failed to encode object to JSON", e);
         }
     }
@@ -42,7 +43,7 @@ public class JsonEncoder implements Encoder.Text<Object> {
      */
     @Override
     public void init(EndpointConfig config) {
-        this.objectMapper = Arc.container().instance(ObjectMapper.class).get();
+        this.objectMapper = Arc.container().instance(JsonMapper.class).get();
     }
 
     /**

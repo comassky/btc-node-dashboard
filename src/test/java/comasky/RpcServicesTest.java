@@ -1,6 +1,6 @@
 package comasky;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import comasky.client.RpcClient;
 import comasky.client.RpcRequestDto;
 import comasky.exceptions.RpcException;
@@ -95,6 +95,18 @@ class RpcServicesTest {
         assertEquals(870000, blockchainInfoResponse.headers());
         assertEquals("main", blockchainInfoResponse.chain());
         assertEquals(0.9999, blockchainInfoResponse.verificationprogress(), 0.0001);
+    }
+
+    @Test
+    void testGetBlockchainInfo_missingAndNullPrimitives() throws Exception {
+        when(rpcClient.executeRpcCall(any(RpcRequestDto.class)))
+            .thenReturn("{\"result\":{\"chain\":\"main\",\"blocks\":null},\"error\":null,\"id\":\"1\"}");
+
+        BlockchainInfoResponse response = rpcServices.getBlockchainInfo().await().indefinitely();
+
+        assertEquals("main", response.chain());
+        assertEquals(0, response.blocks());
+        assertEquals(0, response.headers());
     }
 
     @Test
